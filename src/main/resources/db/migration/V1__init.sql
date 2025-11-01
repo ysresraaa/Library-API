@@ -1,0 +1,68 @@
+CREATE TABLE Authors (
+  [key] UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_Authors_key DEFAULT NEWID(),
+  ad NVARCHAR(100) NOT NULL,
+  soyad NVARCHAR(100) NOT NULL,
+  bio NVARCHAR(2000) NULL,
+  CONSTRAINT PK_Authors PRIMARY KEY ([key])
+);
+
+CREATE TABLE Categories (
+  [key] UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_Categories_key DEFAULT NEWID(),
+  ad NVARCHAR(100) NOT NULL,
+  CONSTRAINT PK_Categories PRIMARY KEY ([key]),
+  CONSTRAINT UQ_Categories_ad UNIQUE (ad)
+);
+
+CREATE TABLE Books (
+  [key] UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_Books_key DEFAULT NEWID(),
+  ad NVARCHAR(200) NOT NULL,
+  kategoriKey UNIQUEIDENTIFIER NOT NULL,
+  yazarKey UNIQUEIDENTIFIER NOT NULL,
+  CONSTRAINT PK_Books PRIMARY KEY ([key]),
+  CONSTRAINT FK_Books_Categories FOREIGN KEY (kategoriKey) REFERENCES Categories([key]),
+  CONSTRAINT FK_Books_Authors FOREIGN KEY (yazarKey) REFERENCES Authors([key])
+);
+CREATE INDEX IX_Books_kategori ON Books(kategoriKey);
+CREATE INDEX IX_Books_yazar ON Books(yazarKey);
+
+CREATE TABLE Readers (
+  [key] UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_Readers_key DEFAULT NEWID(),
+  ad NVARCHAR(100) NOT NULL,
+  soyad NVARCHAR(100) NOT NULL,
+  telefon NVARCHAR(20) NULL,
+  CONSTRAINT PK_Readers PRIMARY KEY ([key])
+);
+
+CREATE TABLE Shelves (
+  [key] UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_Shelves_key DEFAULT NEWID(),
+  ad NVARCHAR(100) NOT NULL,
+  CONSTRAINT PK_Shelves PRIMARY KEY ([key]),
+  CONSTRAINT UQ_Shelves_ad UNIQUE (ad)
+);
+
+CREATE TABLE BookToShelf (
+  [key] UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_BookToShelf_key DEFAULT NEWID(),
+  kitapKey UNIQUEIDENTIFIER NOT NULL,
+  rafKey UNIQUEIDENTIFIER NOT NULL,
+  CONSTRAINT PK_BookToShelf PRIMARY KEY ([key]),
+  CONSTRAINT FK_BookToShelf_Books FOREIGN KEY (kitapKey) REFERENCES Books([key]),
+  CONSTRAINT FK_BookToShelf_Shelves FOREIGN KEY (rafKey) REFERENCES Shelves([key]),
+  CONSTRAINT UQ_BookToShelf UNIQUE (kitapKey, rafKey)  -- Aynı kitap aynı rafta iki kez olamaz
+);
+CREATE INDEX IX_BookToShelf_kitap ON BookToShelf(kitapKey);
+CREATE INDEX IX_BookToShelf_raf ON BookToShelf(rafKey);
+
+CREATE TABLE Loans (
+  [key] UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_Loans_key DEFAULT NEWID(),
+  okurKey UNIQUEIDENTIFIER NOT NULL,
+  kitapKey UNIQUEIDENTIFIER NOT NULL,
+  gelecekTarih DATE NOT NULL,
+  geldi BIT NOT NULL CONSTRAINT DF_Loans_geldi DEFAULT 0,
+  gelisTarihi DATE NULL,
+  CONSTRAINT PK_Loans PRIMARY KEY ([key]),
+  CONSTRAINT FK_Loans_Readers FOREIGN KEY (okurKey) REFERENCES Readers([key]),
+  CONSTRAINT FK_Loans_Books FOREIGN KEY (kitapKey) REFERENCES Books([key])
+);
+CREATE INDEX IX_Loans_okur ON Loans(okurKey);
+CREATE INDEX IX_Loans_kitap ON Loans(kitapKey);
+CREATE INDEX IX_Loans_geldi ON Loans(geldi);
